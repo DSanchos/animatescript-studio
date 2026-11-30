@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Локальная студия анимации с ригами, монтажом и экспортом WebM.">
+  <title>AnimeScript Studio</title>
+  <link rel="stylesheet" href="styles/studio.css">
+  <script defer src="src/art/art.js"></script>
+  <script defer src="src/engine/engine.js"></script>
+  <script defer src="src/art/demo.js"></script>
+  <script defer src="src/engine/legacy.js"></script>
+  <script defer src="src/studio/visual-editor.js"></script>
+  <script defer src="src/studio/recorder.js"></script>
+  <script defer src="src/studio/offline-video.js"></script>
+  <script defer src="src/studio/studio.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <div><h1>AnimeScript <span>Studio</span></h1><p>Студия анимации</p></div>
+    </div>
+    <div class="actions">
+      <button id="openProject">Открыть JSON</button>
+      <button id="saveProject">Сохранить проект</button>
+      <button id="exportVideo" class="primary">Экспорт WebM</button>
+      <button id="cancelVideo" hidden>Отменить запись</button>
+      <input id="projectFile" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <main>
+    <section class="view panel" aria-labelledby="view-title">
+      <div class="panel-title">
+        <div><h2 id="view-title">Просмотр сцены</h2><p id="shotName"></p></div>
+        <div class="actions">
+          <button id="toolsToggle" aria-controls="visualEditor" aria-expanded="false" hidden>Инструменты</button>
+          <button id="rigPreview" aria-pressed="false" hidden>Скелет</button>
+          <button id="frame">Кадр PNG</button>
+        </div>
+      </div>
+      <div class="screen">
+        <canvas id="stage" width="1280" height="720" aria-label="Кадр анимации"></canvas>
+        <canvas id="skeleton" aria-hidden="true" hidden></canvas>
+        <button id="positionHandle" aria-label="Перетащить точку движения" title="Перетащить точку движения" hidden>＋</button>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Воспроизвести</button>
+        <button id="stop">С начала</button>
+        <output id="clock" for="seek"></output>
+        <span id="spec"></span>
+      </div>
+      <div class="sequence">
+        <div class="sequence-label"><h3>Таймлайн</h3><output id="shotCounter"></output></div>
+        <label class="visually-hidden" for="seek">Позиция на таймлайне</label>
+        <input id="seek" type="range" min="0" step=".001" value="0">
+        <div id="tracks" class="tracks"></div>
+      </div>
+      <details id="visualEditor">
+        <summary>Монтаж и анимация</summary>
+        <div class="tool-layout">
+          <section aria-labelledby="manual-title">
+            <h3 id="manual-title">Ручные правки</h3>
+            <div class="tool-selectors">
+              <label id="editActorLabel">Персонаж<select id="editActor"></select></label>
+              <label>Инструмент<select id="editMode">
+                <option value="actor">Персонаж</option>
+                <option value="bone">Кость</option>
+                <option value="face">Мимика</option>
+                <option value="ik">Цель конечности</option>
+                <option value="camera">Камера</option>
+                <option value="effects">Эффекты</option>
+              </select></label>
+              <label id="editPartLabel" hidden><span id="editPartTitle">Часть рига</span><select id="editPart"></select></label>
+            </div>
+            <div id="editFields" class="tool-fields"></div>
+            <div class="tool-actions">
+              <label>Переход<select id="editEasing">
+                <option value="linear">Равномерный</option><option value="smooth">Плавный</option>
+                <option value="easeIn">Разгон</option><option value="easeOut">Торможение</option>
+                <option value="step">Скачок</option>
+              </select></label>
+              <button id="editKey" class="primary">Записать ключ</button>
+              <button id="editDelete">Удалить ключ</button>
+            </div>
+            <div class="tool-actions">
+              <button id="previousKey">Пред. ключ</button><button id="nextKey">След. ключ</button>
+              <output id="editKeyInfo"></output>
+            </div>
+            <div id="newTarget" class="tool-actions" hidden>
+              <label>Цепь для новой цели<select id="targetChain"></select></label>
+              <button id="createTarget">Создать цель</button>
+            </div>
+          </section>
+          <section aria-labelledby="auto-title">
+            <h3 id="auto-title">Готовые движения</h3>
+            <label>Движение<select id="motionPreset">
+              <option value="entrance">Вход слева</option><option value="breath">Дыхание</option>
+              <option value="sway">Покачивание</option><option value="blink">Моргание</option>
+              <option value="push">Приближение камеры</option>
+            </select></label>
+            <label>Длительность, с<input type="number" id="motionLength" value="1" min=".01" max="120" step=".01"></label>
+            <button id="addMotion">Добавить движение</button>
+            <p>Движение начинается от курсора таймлайна.</p>
+            <div class="tool-actions">
+              <button id="editUndo">Отменить</button><button id="editRedo">Повторить</button>
+            </div>
+          </section>
+        </div>
+        <p id="toolStatus" class="status" role="status"></p>
+      </details>
+      <p id="status" class="status" role="status"></p>
+    </section>
+    <section class="script panel" aria-labelledby="script-title">
+      <div class="panel-title">
+        <div><h2 id="script-title">Сценарий</h2><p>AnimeJSON</p></div>
+        <span id="version" class="version"></span>
+      </div>
+      <div class="presets">
+        <label class="visually-hidden" for="preset">Шаблон сценария</label>
+        <select id="preset">
+          <option value="episode">Последний поезд</option>
+          <option value="gesture">Приветствие · управление рукой</option>
+          <option value="sprite">Вход с вашим PNG</option>
+          <option value="legacy">Диалог у окна · V1</option>
+        </select>
+        <button id="loadPreset">Загрузить</button>
+      </div>
+      <div class="code">
+        <label class="visually-hidden" for="editor">Сценарий JSON</label>
+        <textarea id="editor" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off"></textarea>
+      </div>
+      <div class="script-actions">
+        <button id="apply" class="primary">Применить JSON</button>
+        <button id="format">Форматировать</button>
+        <button id="copy">Копировать</button>
+      </div>
+      <p id="validation" class="status" role="status"></p>
+      <a class="guide" href="ANIMEJSON.md" target="_blank" rel="noopener">Справочник AnimeJSON</a>
+    </section>
+    <section class="media panel" aria-labelledby="media-title">
+      <div class="panel-title"><h2 id="media-title">Ресурсы проекта</h2></div>
+      <div class="media-grid">
+        <div class="asset">
+          <label for="bgFile">Основной фон</label>
+          <input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+          <button id="clearBg" class="quiet" hidden>Убрать фон</button>
+          <img id="bgPreview" alt="Загруженный фон" hidden>
+        </div>
+        <div class="asset">
+          <label for="charFile">Цельный спрайт персонажа</label>
+          <input id="charFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+          <img id="charPreview" alt="Загруженный персонаж" hidden>
+          <details>
+            <summary>Удаление однотонного фона</summary>
+            <div class="color-controls">
+              <label for="color">Цвет</label><input type="color" id="color" value="#ffffff">
+              <button id="pick">Пипетка</button>
+              <label for="tol">Допуск <output id="tolText" for="tol">35</output></label>
+              <input id="tol" type="range" min="0" max="160" value="35">
+              <button id="remove">Удалить цвет</button><button id="restore">Вернуть</button>
+            </div>
+          </details>
+          <button id="clearChar" class="quiet" hidden>Убрать спрайт</button>
+        </div>
+        <div class="asset library">
+          <label for="assetFiles">Текстуры, слои и звук</label>
+          <input id="assetFiles" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm">
+          <ul id="assetsList"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

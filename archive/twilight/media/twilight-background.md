@@ -1,0 +1,5 @@
+# Фон «Сумерки»
+
+[Файл фона](twilight-background.png) создан встроенным инструментом ImageGen. Персонаж и его движение описаны в [AnimeJSON](../samples/twilight-turn.json).
+
+> Asset for an original traditional hand-drawn 2D anime short, 16:9 landscape background plate only, no figures. Quiet coastal Japanese-inspired city at blue hour seen from street level near the top of a sloping road, a worn stone sidewalk and low stone parapet in the foreground, dense layered little houses, roofs and utility wires falling away into the distance, out-of-focus sea horizon to camera left and a very narrow apricot dusk band under a slate-blue sky. Cinematic painted anime background of professional feature-film caliber with small specific architectural details, ink and gouache textures, soft cool blue-violet shade and hints of warm practical lamps. Composition reserves the central-right middle area behind a foreground character for readable muted blue values. Natural perspective, subdued saturation, delicate atmospheric depth. No people, no text, no lettering, no logos, no borders, no collage.
